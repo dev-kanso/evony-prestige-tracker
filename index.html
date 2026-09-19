@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Prestige Tracker — Evony Tools</title>
+    <meta
+      name="description"
+      content="Track prestige growth from monster kills, march setup, and stamina cost in Evony: The King's Return."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+
+  <body>
+    <header class="legacy-header">
+      <a class="back-home" href="https://warden-cmyk.github.io/evony-tools/">&larr; Return to Evony Tools</a>
+      <h1>⚔️ Prestige Tracker</h1>
+      <p class="subtitle">
+        Log monster kills, track prestige toward your goal, and see your real stamina cost per kill.
+      </p>
+    </header>
+
+    <nav class="site-nav" aria-label="Evony Tools ecosystem">
+      <a href="https://warden-cmyk.github.io/evony-tools/">Home</a>
+      <a href="https://warden-cmyk.github.io/evony-resource-advisor/">Resource Advisor</a>
+      <a href="https://warden-cmyk.github.io/evony-defense-planner/">Defense Planner</a>
+      <a href="#" class="active" aria-current="page">Prestige Tracker</a>
+      <a href="https://warden-cmyk.github.io/evony-boss-predictor/">Boss Predictor</a>
+    </nav>
+
+    <main>
+      <div class="panel intro-panel">
+        <h2>How this works</h2>
+        <p>
+          <strong>What you enter:</strong> your prestige goal, the generals leading your march, and
+          each monster kill as you make it. <strong>What you get:</strong> live prestige progress,
+          your effective stamina cost per kill after general reductions, and a sortable kill ledger.
+          Everything is saved locally in this browser.
+        </p>
+      </div>
+
+      <section class="dashboard kv-grid" aria-label="Prestige summary">
+        <div class="card">
+          <h3>Current Prestige</h3>
+          <p class="stat-value num" id="currentPrestige">0</p>
+        </div>
+
+        <div class="card">
+          <h3>Prestige Goal</h3>
+          <label for="prestigeGoal" class="sr-only">Prestige goal</label>
+          <input id="prestigeGoal" type="number" value="0" min="0" step="1" />
+        </div>
+
+        <div class="card">
+          <h3>Monster Prestige</h3>
+          <p class="stat-value num" id="monsterPrestige">0</p>
+        </div>
+
+        <div class="card">
+          <h3>Stamina Used</h3>
+          <p class="stat-value num" id="staminaUsed">0</p>
+        </div>
+      </section>
+
+      <section class="panel tracker">
+        <h2>🔎 Add Monster</h2>
+
+        <div class="autocomplete">
+          <label for="monsterSearch">Search monster</label>
+          <input
+            id="monsterSearch"
+            placeholder="Start typing a monster name…"
+            autocomplete="off"
+            role="combobox"
+            aria-expanded="false"
+            aria-controls="autocompleteList"
+            aria-autocomplete="list"
+          />
+          <div id="autocompleteList" role="listbox" aria-label="Monster suggestions"></div>
+        </div>
+
+        <div class="btn-row buttons">
+          <button type="button" class="btn" onclick="addKills(1)">+1 Kill</button>
+          <button type="button" class="btn secondary" onclick="addKills(6)">+6 Kills</button>
+        </div>
+      </section>
+
+      <section class="panel stamina-panel">
+        <h2>⚡ March Setup</h2>
+        <p class="small-note">
+          Pick your lead and assistant generals to see their combined stamina reduction applied to
+          every kill below.
+        </p>
+
+        <div class="general-grid field-row">
+          <div class="general-card">
+            <label for="leadGeneral">Lead General</label>
+            <select id="leadGeneral">
+              <option value="none">None</option>
+            </select>
+          </div>
+
+          <div class="general-card">
+            <label for="assistantGeneral">Assistant General</label>
+            <select id="assistantGeneral">
+              <option value="none">None</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="reduction-display kv-grid">
+          <div class="kv">
+            <p class="label">Lead</p>
+            <p class="value" id="displayLead">None</p>
+          </div>
+          <div class="kv">
+            <p class="label">Assistant</p>
+            <p class="value" id="displayAssistant">None</p>
+          </div>
+          <div class="kv">
+            <p class="label">Reduction</p>
+            <p class="value num" id="staminaReduction">0%</p>
+          </div>
+          <div class="kv">
+            <p class="label">Monster Cost</p>
+            <p class="value num" id="baseStamina">0</p>
+          </div>
+          <div class="kv">
+            <p class="label">Final Cost</p>
+            <p class="value num" id="finalStamina">0</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>Progress Toward Goal</h2>
+        <div
+          class="progress-track progress"
+          role="progressbar"
+          aria-label="Prestige goal completion"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div id="progressBar" class="progress-fill">0%</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <h2>⚔️ Monster Kill Ledger</h2>
+
+        <div class="table-controls btn-row">
+          <button type="button" class="btn secondary" onclick="addEmptyRow()">+ Add Row</button>
+          <button type="button" class="btn secondary danger" onclick="clearLog()">
+            🗑 Clear All
+          </button>
+          <button type="button" class="btn secondary" onclick="exportCSV()">Export CSV</button>
+
+          <label for="sortSelect" class="sr-only">Sort ledger</label>
+          <select id="sortSelect" onchange="changeSort()">
+            <option value="none">Sort Ledger</option>
+            <option value="name">Monster A-Z</option>
+            <option value="kills">Most Kills</option>
+            <option value="prestige">Most Prestige</option>
+            <option value="stamina">Most Stamina</option>
+            <option value="efficiency">Best Prestige/Stamina</option>
+          </select>
+        </div>
+
+        <div class="table-scroll">
+          <table class="grid-table">
+            <thead>
+              <tr>
+                <th>Monster</th>
+                <th>Kills</th>
+                <th>Prestige</th>
+                <th>Stamina</th>
+                <th><span class="sr-only">Delete</span></th>
+              </tr>
+            </thead>
+            <tbody id="logTable"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel statistics-panel">
+        <h2>📊 Tracker Statistics</h2>
+
+        <div class="statistics-grid kv-grid">
+          <div class="stat-card card">
+            <h3>Unique Monsters</h3>
+            <p class="stat-value num" id="uniqueMonsters">0</p>
+          </div>
+          <div class="stat-card card">
+            <h3>Total Kills</h3>
+            <p class="stat-value num" id="totalKills">0</p>
+          </div>
+          <div class="stat-card card">
+            <h3>Total Prestige</h3>
+            <p class="stat-value num" id="totalPrestige">0</p>
+          </div>
+          <div class="stat-card card">
+            <h3>Average Prestige / Kill</h3>
+            <p class="stat-value num" id="averagePrestige">0</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel export-area">
+        <h2>Backup &amp; Share</h2>
+        <div class="btn-row">
+          <button type="button" class="btn secondary" onclick="exportJSON()">Backup Save</button>
+          <button type="button" class="btn secondary" onclick="copyTable()">Copy Table</button>
+        </div>
+      </section>
+      <noscript>
+        <div class="panel">
+          <p>This tracker needs JavaScript enabled to calculate prestige and stamina.</p>
+        </div>
+      </noscript>
+    </main>
+
+    <footer>
+      <div class="footer-links">
+        <a href="https://warden-cmyk.github.io/evony-tools/">Evony Tools</a>
+        <a href="https://warden-cmyk.github.io/evony-resource-advisor/">Resource Advisor</a>
+        <a href="https://warden-cmyk.github.io/evony-defense-planner/">Defense Planner</a>
+        <a href="https://warden-cmyk.github.io/evony-boss-predictor/">Boss Predictor</a>
+      </div>
+      <p>
+        Evony Prestige Tracker — all data is stored only in this browser. Part of the Evony Tools
+        ecosystem.
+      </p>
+    </footer>
+
+    <script src="monsters.js"></script>
+    <script src="generals.js"></script>
+    <script src="app.js"></script>
+  </body>
+</html>
