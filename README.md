@@ -5,7 +5,7 @@ A browser-based prestige and stamina tracker for **Evony: The King's Return**.
 Log monster kills as you make them, watch prestige climb toward a goal you set, and see what each
 kill actually costs in stamina once your march generals are taken into account.
 
-**Live tool:** <https://warden-cmyk.github.io/evony-prestige-tracker/>
+**Live tool:** <https://dev-kanso.github.io/evony-prestige-tracker/>
 
 Everything runs client-side. There is no account, no server, and no telemetry — your ledger is
 stored in your own browser via `localStorage`.
@@ -61,7 +61,7 @@ to keep.
 The project is a static site with no build step and no dependencies. Any static file server works:
 
 ```bash
-git clone https://github.com/warden-cmyk/evony-prestige-tracker.git
+git clone https://github.com/dev-kanso/evony-prestige-tracker.git
 cd evony-prestige-tracker
 
 # Python
@@ -114,10 +114,10 @@ calculates correctly before opening a pull request.
 
 Part of the Evony Tools family:
 
-- [Evony Tools](https://warden-cmyk.github.io/evony-tools/)
-- [Resource Advisor](https://warden-cmyk.github.io/evony-resource-advisor/)
-- [Defense Planner](https://warden-cmyk.github.io/evony-defense-planner/)
-- [Boss Predictor](https://warden-cmyk.github.io/evony-boss-predictor/)
+- [Evony Tools](https://dev-kanso.github.io/evony-tools/)
+- [Resource Advisor](https://dev-kanso.github.io/evony-resource-advisor/)
+- [Defense Planner](https://dev-kanso.github.io/evony-defense-planner/)
+- [Boss Predictor](https://dev-kanso.github.io/evony-boss-predictor/)
 
 ## License
 
