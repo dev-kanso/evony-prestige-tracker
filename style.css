@@ -3,7 +3,6 @@
    notices, footer, etc.) now lives in the shared Evony Tools design
    system, vendored locally at assets/theme.css so this repository
    stays independently deployable on GitHub Pages. */
-@import url("assets/theme.css");
 
 /* ---------- Screen-reader-only labels ---------- */
 .sr-only {
